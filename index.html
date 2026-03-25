@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>VPNdr | Защищенный периметр</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #01080e;
+            font-family: 'Inter', 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Roboto', monospace;
+            color: #e8e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            padding: 1rem;
+        }
+
+        /* ========== ГЛАВНЫЙ ЭКРАН ========== */
+        .main-screen {
+            transition: opacity 0.5s ease;
+        }
+
+        .main-screen.hidden {
+            display: none;
+        }
+
+        /* Логотип с эффектом радиоволн - темно-синий */
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-text {
+            font-size: clamp(2rem, 8vw, 4rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #2a4a7a 0%, #0a2a4a 30%, #1a3a6a 70%, #0a2a4a 100%);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: default;
+            animation: waveFlow 4s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes waveFlow {
+            0% {
+                background-position: 0% 50%;
+                letter-spacing: -1px;
+            }
+            50% {
+                background-position: 100% 50%;
+                letter-spacing: 1.5px;
+                text-shadow: 0 0 8px rgba(30, 70, 120, 0.4);
+            }
+            100% {
+                background-position: 0% 50%;
+                letter-spacing: -1px;
+            }
+        }
+
+        /* Радиоволны вокруг логотипа */
+        .radio-waves {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .radio-waves::before,
+        .radio-waves::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        .radio-waves::before {
+            width: 120%;
+            height: 180%;
+            border: 2px solid rgba(50, 100, 150, 0.6);
+            animation: pulseWave 3s ease-out infinite;
+        }
+
+        .radio-waves::after {
+            width: 150%;
+            height: 220%;
+            border: 1px solid rgba(30, 70, 120, 0.4);
+            animation: pulseWave 3s ease-out infinite 1s;
+        }
+
+        @keyframes pulseWave {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            20% {
+                opacity: 0.5;
+            }
+            70% {
+                opacity: 0.15;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.4);
+            }
+        }
+
+        .logo-sub {
+            font-size: 0.65rem;
+            color: #3a5a7a;
+            letter-spacing: 2px;
+            margin-top: 0.6rem;
+            font-weight: 400;
+            text-transform: uppercase;
+        }
+
+        /* Основной текст */
+        .hero-text {
+            text-align: center;
+            max-width: 700px;
+            margin: 1.5rem auto;
+        }
+
+        .hero-text h1 {
+            font-size: clamp(1.1rem, 5vw, 1.5rem);
+            font-weight: 500;
+            color: #cfcfdf;
+            margin-bottom: 1rem;
+        }
+
+        .hero-text p {
+            font-size: 0.9rem;
+            color: #9a9ab0;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .feature-badge {
+            background: rgba(70, 70, 100, 0.2);
+            border-left: 3px solid #6a6a8a;
+            padding: 0.8rem 1rem;
+            margin: 1.2rem 0;
+            font-size: 0.8rem;
+            color: #b0b0c5;
+            text-align: left;
+        }
+
+        .original-note {
+            font-size: 0.65rem;
+            color: #6f6f8a;
+            text-align: center;
+            margin-top: 1.5rem;
+            border-top: 1px solid rgba(90, 90, 110, 0.3);
+            padding-top: 1.2rem;
+            letter-spacing: 0.3px;
+        }
+
+        /* Кнопка оплаты - переливающаяся темно-синяя */
+        .pay-button-wrapper {
+            text-align: center;
+            margin: 1.8rem 0 1rem;
+        }
+
+        .pay-btn {
+            background: linear-gradient(135deg, #0a2a4a, #062038, #0a2a4a);
+            background-size: 200% 100%;
+            border: 1px solid #2a5a8a;
+            color: #b8d4f0;
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            font-weight: 500;
+            padding: 0.9rem 2rem;
+            border-radius: 48px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            font-family: inherit;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            animation: darkShimmer 2.5s ease-in-out infinite;
+            width: auto;
+            min-width: 200px;
+        }
+
+        @keyframes darkShimmer {
+            0% {
+                background-position: 0% 0%;
+                box-shadow: 0 0 0px rgba(50, 100, 150, 0);
+                border-color: #2a5a8a;
+            }
+            50% {
+                background-position: 100% 0%;
+                box-shadow: 0 0 12px rgba(50, 100, 150, 0.5);
+                border-color: #5a8aba;
+            }
+            100% {
+                background-position: 0% 0%;
+                box-shadow: 0 0 0px rgba(50, 100, 150, 0);
+                border-color: #2a5a8a;
+            }
+        }
+
+        .pay-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            animation: darkShimmerHover 1s ease-in-out infinite;
+        }
+
+        @keyframes darkShimmerHover {
+            0% {
+                background-position: 0% 0%;
+                border-color: #5a8aba;
+                box-shadow: 0 0 8px rgba(70, 120, 170, 0.6);
+            }
+            100% {
+                background-position: 100% 0%;
+                border-color: #8abae0;
+                box-shadow: 0 0 15px rgba(70, 120, 170, 0.8);
+            }
+        }
+
+        .pay-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ========== ЭКРАН ТАРИФОВ ========== */
+        .tariff-screen {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .tariff-screen.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .tariff-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .tariff-header h2 {
+            font-weight: 500;
+            font-size: clamp(1.2rem, 6vw, 1.8rem);
+            color: #ddddff;
+            margin-bottom: 0.5rem;
+        }
+
+        .tariff-header p {
+            font-size: 0.8rem;
+            color: #7a7a94;
+        }
+
+        .tariffs-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 1.5rem 0;
+        }
+
+        .tariff-card {
+            background: #111117;
+            border: 1px solid #2a2a36;
+            border-radius: 20px;
+            padding: 1.5rem 1rem;
+            width: 100%;
+            max-width: 220px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width: 700px) {
+            .tariff-card {
+                max-width: 100%;
+                width: 100%;
+            }
+            .tariffs-grid {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+        }
+
+        .tariff-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(100, 100, 160, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .tariff-card:hover::before {
+            left: 100%;
+        }
+
+        .tariff-card:hover {
+            border-color: #7a7a9a;
+            transform: translateY(-3px);
+            background: #15151f;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+        }
+
+        .tariff-name {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #eaeaff;
+        }
+
+        .tariff-price {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #b8b8e0;
+            margin: 0.8rem 0;
+        }
+
+        .tariff-price small {
+            font-size: 0.7rem;
+            font-weight: 400;
+            color: #7a7a9a;
+        }
+
+        .tariff-feature {
+            font-size: 0.7rem;
+            color: #8e8eaa;
+            margin: 0.6rem 0;
+        }
+
+        .select-tariff-btn {
+            background: linear-gradient(135deg, #1a1a28, #12121c);
+            border: none;
+            color: #ceceec;
+            padding: 0.6rem 1rem;
+            width: 100%;
+            border-radius: 40px;
+            font-weight: 500;
+            margin-top: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            background-size: 200% auto;
+            animation: btnSoftShimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes btnSoftShimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        .select-tariff-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 12px rgba(100, 100, 160, 0.4);
+            color: white;
+        }
+
+        /* Блок с реквизитами */
+        .payment-instructions {
+            background: #0c0c14;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin-top: 1.5rem;
+            border: 1px solid #2a2a38;
+            text-align: center;
+        }
+
+        .card-number-container {
+            margin: 0.8rem 0;
+        }
+
+        .card-number {
+            font-family: monospace;
+            font-size: clamp(0.9rem, 5vw, 1.3rem);
+            letter-spacing: 1px;
+            background: #050508;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            border-radius: 48px;
+            color: #d0d0f0;
+            font-weight: 600;
+            border: 1px solid #3a3a50;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            word-break: keep-all;
+            flex-wrap: wrap;
+        }
+
+        .card-number:hover {
+            background: #101018;
+            border-color: #7a7aae;
+            transform: scale(1.02);
+        }
+
+        .card-number:active {
+            transform: scale(0.98);
+        }
+
+        .copy-icon {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .copy-feedback {
+            font-size: 0.7rem;
+            color: #8a8aae;
+            margin-top: 0.3rem;
+            display: block;
+        }
+
+        /* Блок с суммой к оплате */
+        .selected-amount {
+            background: #0f0f17;
+            border: 1px solid #2a2a38;
+            border-radius: 12px;
+            padding: 0.8rem;
+            margin: 0.8rem 0;
+            text-align: center;
+        }
+
+        .selected-amount-label {
+            font-size: 0.7rem;
+            color: #8a8aae;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .selected-amount-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #b8b8e0;
+            font-family: monospace;
+        }
+
+        .selected-amount-plan {
+            font-size: 0.8rem;
+            color: #9a9ac0;
+            margin-top: 0.2rem;
+        }
+
+        /* ВЫДЕЛЕННЫЙ БЛОК - крупный шрифт */
+        .highlighted-notice {
+            background: #0a2a3a;
+            border: 1px solid #5a8aba;
+            border-radius: 16px;
+            padding: 1.2rem 1rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .highlighted-notice p {
+            font-size: clamp(1rem, 5vw, 1.3rem);
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            margin: 0;
+            text-transform: uppercase;
+            font-family: monospace;
+            line-height: 1.4;
+        }
+
+        .official-notice {
+            background: rgba(70, 70, 100, 0.25);
+            border-left: 4px solid #7a7aae;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+            border-radius: 12px;
+        }
+
+        .official-notice strong {
+            color: #e0e0ff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        .official-notice p {
+            font-size: 0.85rem;
+            color: #b8b8d0;
+            line-height: 1.5;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: #7a7a9a;
+            cursor: pointer;
+            font-size: 0.75rem;
+            text-decoration: underline;
+            font-family: inherit;
+            transition: all 0.2s;
+            padding: 0.5rem;
+        }
+
+        .back-btn:hover {
+            color: #c0c0e8;
+        }
+
+        /* Анимация */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .selected-amount {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Утилиты */
+        @media (max-width: 480px) {
+            body {
+                padding: 0.5rem;
+            }
+            .container {
+                padding: 0.5rem;
+            }
+            .feature-badge {
+                font-size: 0.7rem;
+                padding: 0.6rem 0.8rem;
+            }
+            .official-notice p {
+                font-size: 0.75rem;
+            }
+            .official-notice strong {
+                font-size: 0.8rem;
+            }
+            .card-number {
+                font-size: 0.85rem;
+                letter-spacing: 0.5px;
+                padding: 0.5rem 0.8rem;
+            }
+            .highlighted-notice p {
+                font-size: 0.9rem;
+            }
+            .selected-amount-value {
+                font-size: 1.2rem;
+            }
+            .tariff-name {
+                font-size: 1.3rem;
+            }
+            .tariff-price {
+                font-size: 1.5rem;
+            }
+            .pay-btn {
+                min-width: 180px;
+                padding: 0.7rem 1.5rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .highlighted-notice p {
+                font-size: 0.75rem;
+            }
+            .card-number {
+                font-size: 0.75rem;
+                gap: 0.2rem;
+            }
+            .copy-icon {
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Главный экран -->
+    <div id="mainScreen" class="main-screen">
+        <div class="logo">
+            <div class="logo-wrapper">
+                <div class="logo-text">VPNdr</div>
+                <div class="radio-waves"></div>
+            </div>
+            <div class="logo-sub">DEEP OCEAN ENCRYPTION</div>
+        </div>
+
+        <div class="hero-text">
+            <h1>Туннель периметра. Антиглушилка. Собственная маршрутизация.</h1>
+            <p>VPNdr — закрытая инфраструктура с эшелонированным шифрованием и обфускацией трафика. Устойчив к DPI, блокировкам RKN и глушению сотовых вышек (LTE/5G jamming). Работает в условиях активного анализа трафика.</p>
+            <div class="feature-badge">
+                Стабильность при глушилках и масс-блокировках<br>
+                Нулевое логирование. Узлы в трех юрисдикциях<br>
+                WireGuard + маскировка под обычный TLS-трафик<br>
+                Автоматическое восстановление канала
+            </div>
+            <p>Разработан для работы в сетях с глубокой фильтрацией. Единственный сервис, сохраняющий доступ при глушении сотовых вышек.</p>
+        </div>
+
+        <div class="original-note">
+            Оригинальный рабочий VPNdr — единственная сборка, устойчивая к глушилкам и масс-блокировкам. Поддельные клоны не обеспечивают защиту канала. Доступ по прямой лицензии.
+        </div>
+
+        <div class="pay-button-wrapper">
+            <button class="pay-btn" id="showTariffBtn">ОПЛАТА ДОСТУПА</button>
+        </div>
+    </div>
+
+    <!-- Экран тарифов -->
+    <div id="tariffScreen" class="tariff-screen">
+        <div class="tariff-header">
+            <h2>Выберите период активации</h2>
+            <p>Доступ открывается в течение 2 минут после подтверждения</p>
+        </div>
+
+        <div class="tariffs-grid" id="tariffsGrid">
+            <div class="tariff-card" data-plan="1 месяц" data-price="50">
+                <div class="tariff-name">1 мес</div>
+                <div class="tariff-price">50 ₽ <small>/ 30 дней</small></div>
+                <div class="tariff-feature">1 устройство • Full Route</div>
+                <button class="select-tariff-btn">Выбрать тариф</button>
+            </div>
+            <div class="tariff-card" data-plan="2 месяца" data-price="90">
+                <div class="tariff-name">2 мес</div>
+                <div class="tariff-price">90 ₽ <small>/ 60 дней</small></div>
+                <div class="tariff-feature">2 устройства • Приоритет 1</div>
+                <button class="select-tariff-btn">Выбрать тариф</button>
+            </div>
+            <div class="tariff-card" data-plan="3 месяца" data-price="110">
+                <div class="tariff-name">3 мес</div>
+                <div class="tariff-price">110 ₽ <small>/ 90 дней</small></div>
+                <div class="tariff-feature">3 устройства • Статический IP</div>
+                <button class="select-tariff-btn">Выбрать тариф</button>
+            </div>
+        </div>
+
+        <!-- Блок с инструкцией по оплате -->
+        <div class="payment-instructions">
+            <div style="font-size:0.7rem; color:#7a7a94; letter-spacing: 1px;">РЕКВИЗИТЫ ДЛЯ ОПЛАТЫ</div>
+            
+            <div id="selectedAmountBlock" class="selected-amount" style="display: none;">
+                <div class="selected-amount-label">СУММА К ОПЛАТЕ</div>
+                <div class="selected-amount-value" id="selectedAmountValue">0 ₽</div>
+                <div class="selected-amount-plan" id="selectedAmountPlan"></div>
+            </div>
+            
+            <div class="card-number-container">
+                <div class="card-number" id="cardNumberCopy">
+                    <span>2204 1201 3074 6072</span>
+                    <span class="copy-icon">[копировать]</span>
+                </div>
+                <span class="copy-feedback" id="copyFeedback"></span>
+            </div>
+            
+            <!-- ВЫДЕЛЕННЫЙ БЛОК - крупный шрифт -->
+            <div class="highlighted-notice">
+                <p>ПОСЛЕ ПЕРЕВОДА ССЫЛКА ПРИДЕТ НА НОМЕР ТЕЛЕФОНА ПЛАТЕЛЬЩИКА</p>
+            </div>
+            
+            <div class="official-notice">
+                <strong>ПОСЛЕ ПЕРЕВОДА ДЕНЕЖНЫХ СРЕДСТВ</strong>
+                <p>На номер телефона, указанный в платёжном поручении, в течение 2-5 минут поступит ссылка на готовый VPN-конфиг и домен для подключения. Рекомендуется выполнять перевод из официальных банковских приложений (СберБанк, Т-Банк, Альфа-Банк, ВТБ) для автоматической идентификации платежа.</p>
+            </div>
+        </div>
+
+        <div class="back-link">
+            <button class="back-btn" id="backToMainBtn">Вернуться</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const mainScreen = document.getElementById('mainScreen');
+    const tariffScreen = document.getElementById('tariffScreen');
+    const showTariffBtn = document.getElementById('showTariffBtn');
+    const backToMainBtn = document.getElementById('backToMainBtn');
+
+    const TARGET_CARD = "2204120130746072";
+    const TARGET_CARD_FORMATTED = "2204 1201 3074 6072";
+
+    const selectedAmountBlock = document.getElementById('selectedAmountBlock');
+    const selectedAmountValue = document.getElementById('selectedAmountValue');
+    const selectedAmountPlan = document.getElementById('selectedAmountPlan');
+
+    function showTariffPage() {
+        mainScreen.classList.add('hidden');
+        tariffScreen.classList.add('active');
+        selectedAmountBlock.style.display = 'none';
+    }
+
+    function showMainPage() {
+        mainScreen.classList.remove('hidden');
+        tariffScreen.classList.remove('active');
+    }
+
+    showTariffBtn.addEventListener('click', showTariffPage);
+    backToMainBtn.addEventListener('click', showMainPage);
+
+    const cardNumberElement = document.getElementById('cardNumberCopy');
+    const copyFeedback = document.getElementById('copyFeedback');
+
+    function copyCardNumber() {
+        navigator.clipboard.writeText(TARGET_CARD).then(() => {
+            copyFeedback.innerText = 'Номер карты скопирован';
+            copyFeedback.style.color = '#b0c0d0';
+            setTimeout(() => {
+                copyFeedback.innerText = '';
+            }, 2000);
+        }).catch(() => {
+            copyFeedback.innerText = 'Не удалось скопировать';
+            copyFeedback.style.color = '#c0a0a0';
+            setTimeout(() => {
+                copyFeedback.innerText = '';
+            }, 2000);
+        });
+    }
+
+    cardNumberElement.addEventListener('click', copyCardNumber);
+
+    function updateSelectedAmount(plan, price) {
+        selectedAmountValue.innerText = price + ' ₽';
+        selectedAmountPlan.innerText = plan;
+        selectedAmountBlock.style.display = 'block';
+        selectedAmountBlock.style.animation = 'none';
+        selectedAmountBlock.offsetHeight;
+        selectedAmountBlock.style.animation = 'fadeIn 0.3s ease';
+    }
+
+    const tariffCards = document.querySelectorAll('.tariff-card');
+    
+    tariffCards.forEach(card => {
+        const selectBtn = card.querySelector('.select-tariff-btn');
+        const plan = card.getAttribute('data-plan');
+        const price = card.getAttribute('data-price');
+
+        selectBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            processPayment(plan, price);
+        });
+
+        card.addEventListener('click', (e) => {
+            if (e.target === selectBtn || selectBtn.contains(e.target)) return;
+            processPayment(plan, price);
+        });
+    });
+
+    function processPayment(plan, price) {
+        updateSelectedAmount(plan, price);
+        alert(`Переведите ${price} ₽\nна карту ${TARGET_CARD}\nНазначение: VPNdr ${plan}\n\nПосле подтверждения платежа ссылка на подключение будет отправлена на ваш номер телефона (привязанный к банку).\nРекомендуем использовать официальные банковские приложения.`);
+    }
+</script>
+</body>
+</html>
